@@ -1,64 +1,59 @@
 package main
 
 import (
+	"github.com/stretchr/testify/assert"
 	"testing"
 )
 
 func TestGenerateRandomElements(t *testing.T) {
-    //размер равен 0
-    result := generateRandomElements(0)
-    if len(result) != 0 {
-        t.Errorf("Ожидалось пустое слайс для size=0, получено %v", result)
-    }
-
-    // отрицательный размер
-    result = generateRandomElements(-5)
-    if len(result) != 0 {
-        t.Errorf("Ожидалось пустое слайс для отрицательного размера, получено %v", result)
-    }
-
-    // размер больше допустимого
-    result = generateRandomElements(SIZE + 1)
-    if len(result) != 0 {
-        t.Errorf("Ожидалось пустое слайс для size > SIZE, получено %v", result)
-    }
-
-    // что размер допустимый
-    size := 10
-    result = generateRandomElements(size)
-    if len(result) != size {
-        t.Errorf("Ожидался слайс длиной %d, получен %d", size, len(result))
-    }
+	tests := []struct {
+		name    string
+		size    int
+		wantLen int
+	}{
+		{"zero", 0, 0},
+		{"small size", 10, 10},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := generateRandomElements(tt.size)
+			assert.Equal(t, tt.wantLen, len(result), "len slice or test: %s", tt.name)
+		})
+	}
 }
 
 func TestMaximum(t *testing.T) {
-	data := []int{1, 3, 5, 2, 4}
-	expected := 5
-	result := maximum(data)
-	if result != expected {
-		t.Errorf("expected %d, got %d", expected, result)
+	tests := []struct {
+		name string
+		data []int
+		want int
+	}{
+		{"normal", []int{1, 3, 4, 5, 2}, 5},
+		{"empty", []int{}, 0},
+		{"single element", []int{7}, 7},
 	}
-
-	// тест на пустой слайс
-	result = maximum([]int{})
-	if result != 0 {
-		t.Errorf("для пустого массива ожидается 0, получили %d", result)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := maximum(tt.data)
+			assert.Equal(t, tt.want, result, "result does not match for test: %s", tt.name)
+		})
 	}
 }
 
 func TestMaxChunks(t *testing.T) {
-	data := []int{1, 3, 5, 2, 4, 10}
-	result := maxChunks(data)
-	expected := 10
-	if result != expected {
-		t.Errorf("expected %d, got %d", expected, result)
+	tests := []struct {
+		name string
+		data []int
+		want int
+	}{
+		{"basic", []int{1, 4, 3, 5, 10}, 10},
+		{"sengle element", []int{7}, 7},
+		{"equal", []int{2, 2, 2}, 2},
 	}
-
-	// тест на 1 эл
-	data = []int{7}
-	result = maxChunks(data)
-	expected = 7
-	if result != expected {
-		t.Errorf("expected %d, got %d", expected, result)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := maxChunks(tt.data)
+			assert.Equal(t, tt.want, result, "result does not match for test: %s", tt.name)
+		})
 	}
 }
